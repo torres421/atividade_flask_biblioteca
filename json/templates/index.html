@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Página Inicial - Biblioteca{% endblock %}
+
+{% block content %}
+<section class="page-header mb-4">
+    <h1>Biblioteca</h1>
+    <p class="text-muted mb-0">Lista de livros cadastrados no sistema.</p>
+</section>
+
+{% if livros %}
+    <div class="table-responsive shadow-sm">
+        <table class="table table-striped table-hover table-bordered align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>ISBN</th>
+                    <th>Título</th>
+                    <th>Autor</th>
+                    <th>Editora</th>
+                    <th>Gênero</th>
+                    <th>Ano de Publicação</th>
+                    <th>Páginas</th>
+                    <th>Localização</th>
+                    <th>Situação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for livro in livros %}
+                    <tr>
+                        <td>{{ livro.isbn }}</td>
+                        <td>{{ livro.titulo }}</td>
+                        <td>{{ livro.autor }}</td>
+                        <td>{{ livro.editora }}</td>
+                        <td>{{ livro.genero }}</td>
+                        <td>{{ livro.ano_publicacao }}</td>
+                        <td>{{ livro.paginas }}</td>
+                        <td>{{ livro.localizacao }}</td>
+                        <td>{{ livro.status }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-warning">
+        Nenhum livro cadastrado até o momento.
+    </div>
+{% endif %}
+{% endblock %}
