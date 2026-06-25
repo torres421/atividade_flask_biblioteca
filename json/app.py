@@ -108,22 +108,34 @@ def cadastrar_livro_formulario():
     return redirect(url_for("home"))
 
 
-@app.route("/atualizar", methods=["POST"])
+@app.route("/atualizar", methods=["GET", "POST"])
 def atualizar_livro_formulario():
-    dados = dados_do_formulario()
+    livros = carregar_livros()
 
-    if not dados.get("isbn"):
-        flash("Informe o ISBN do livro que deseja atualizar.", "danger")
+    if request.method == "GET":
+        isbn = request.args.get("isbn")
+
+        if not isbn:
+            flash("Informe o ISBN do livro que deseja atualizar.", "danger")
+            return redirect(url_for("home"))
+
+        for livro in livros:
+            if livro.get("isbn") == isbn:
+                return render_template("atualizar.html", livro=livro)
+
+        flash("Livro não encontrado para atualização.", "danger")
         return redirect(url_for("home"))
 
-    livros = carregar_livros()
+    dados = dados_do_formulario()
+    valido, campo = campos_obrigatorios_preenchidos(dados)
+
+    if not valido:
+        flash(f"O campo '{campo}' é obrigatório.", "danger")
+        return redirect(url_for("atualizar_livro_formulario", isbn=dados.get("isbn")))
 
     for livro in livros:
         if livro.get("isbn") == dados.get("isbn"):
-            for campo, valor in dados.items():
-                if campo != "isbn" and valor:
-                    livro[campo] = valor
-
+            livro.update(montar_livro(dados))
             salvar_livros(livros)
             flash("Livro atualizado com sucesso.", "success")
             return redirect(url_for("home"))

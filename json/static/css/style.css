@@ -26,6 +26,12 @@ body {
     font-weight: 700;
 }
 
+.form-actions,
+.table-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
 .table-responsive {
     border-radius: 8px;
 }

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Atualizar Livro - Biblioteca{% endblock %}
+
+{% block content %}
+<section class="page-header mb-4">
+    <h1>Atualizar livro</h1>
+    <p class="text-muted mb-0">Edite os dados do livro selecionado.</p>
+</section>
+
+<form class="form-panel" action="{{ url_for('atualizar_livro_formulario') }}" method="post">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label" for="isbn">ISBN</label>
+            <input class="form-control" id="isbn" name="isbn" value="{{ livro.isbn }}" readonly>
+        </div>
+        <div class="col-md-8">
+            <label class="form-label" for="titulo">Título</label>
+            <input class="form-control" id="titulo" name="titulo" value="{{ livro.titulo }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="autor">Autor</label>
+            <input class="form-control" id="autor" name="autor" value="{{ livro.autor }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="editora">Editora</label>
+            <input class="form-control" id="editora" name="editora" value="{{ livro.editora }}" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="genero">Gênero</label>
+            <input class="form-control" id="genero" name="genero" value="{{ livro.genero }}" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="ano_publicacao">Ano de Publicação</label>
+            <input class="form-control" id="ano_publicacao" name="ano_publicacao" type="number" min="0" value="{{ livro.ano_publicacao }}" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="paginas">Páginas</label>
+            <input class="form-control" id="paginas" name="paginas" type="number" min="1" value="{{ livro.paginas }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="localizacao">Localização</label>
+            <input class="form-control" id="localizacao" name="localizacao" value="{{ livro.localizacao }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="status">Situação</label>
+            <select class="form-select" id="status" name="status">
+                <option value="disponivel" {% if livro.status == "disponivel" %}selected{% endif %}>Disponível</option>
+                <option value="emprestado" {% if livro.status == "emprestado" %}selected{% endif %}>Emprestado</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="form-actions mt-3">
+        <button class="btn btn-warning" type="submit">Salvar alterações</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('home') }}">Voltar</a>
+    </div>
+</form>
+{% endblock %}

@@ -57,54 +57,14 @@
         <button class="btn btn-primary mt-3" type="submit">Cadastrar</button>
     </form>
 
-    <form class="form-panel" action="{{ url_for('atualizar_livro_formulario') }}" method="post">
+    <form class="form-panel" action="{{ url_for('atualizar_livro_formulario') }}" method="get">
         <h2>Atualizar livro</h2>
-        <p class="text-muted">Informe o ISBN e preencha apenas os campos que deseja alterar.</p>
+        <p class="text-muted">Informe o ISBN para abrir o formulário de edição.</p>
 
-        <div class="row g-3">
-            <div class="col-md-4">
-                <label class="form-label" for="atualizar-isbn">ISBN</label>
-                <input class="form-control" id="atualizar-isbn" name="isbn" required>
-            </div>
-            <div class="col-md-8">
-                <label class="form-label" for="atualizar-titulo">Título</label>
-                <input class="form-control" id="atualizar-titulo" name="titulo">
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="atualizar-autor">Autor</label>
-                <input class="form-control" id="atualizar-autor" name="autor">
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="atualizar-editora">Editora</label>
-                <input class="form-control" id="atualizar-editora" name="editora">
-            </div>
-            <div class="col-md-4">
-                <label class="form-label" for="atualizar-genero">Gênero</label>
-                <input class="form-control" id="atualizar-genero" name="genero">
-            </div>
-            <div class="col-md-4">
-                <label class="form-label" for="atualizar-ano">Ano de Publicação</label>
-                <input class="form-control" id="atualizar-ano" name="ano_publicacao" type="number" min="0">
-            </div>
-            <div class="col-md-4">
-                <label class="form-label" for="atualizar-paginas">Páginas</label>
-                <input class="form-control" id="atualizar-paginas" name="paginas" type="number" min="1">
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="atualizar-localizacao">Localização</label>
-                <input class="form-control" id="atualizar-localizacao" name="localizacao">
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="atualizar-status">Situação</label>
-                <select class="form-select" id="atualizar-status" name="status">
-                    <option value="">Manter situação atual</option>
-                    <option value="disponivel">Disponível</option>
-                    <option value="emprestado">Emprestado</option>
-                </select>
-            </div>
-        </div>
+        <label class="form-label" for="buscar-isbn">ISBN</label>
+        <input class="form-control" id="buscar-isbn" name="isbn" required>
 
-        <button class="btn btn-warning mt-3" type="submit">Atualizar</button>
+        <button class="btn btn-warning mt-3" type="submit">Buscar livro</button>
     </form>
 </section>
 
@@ -142,7 +102,10 @@
                             <td>{{ livro.paginas }}</td>
                             <td>{{ livro.localizacao }}</td>
                             <td>{{ livro.status }}</td>
-                            <td>
+                            <td class="table-actions">
+                                <a class="btn btn-sm btn-warning" href="{{ url_for('atualizar_livro_formulario', isbn=livro.isbn) }}">
+                                    Atualizar
+                                </a>
                                 <form action="{{ url_for('deletar_livro_formulario', isbn=livro.isbn) }}" method="post">
                                     <button class="btn btn-sm btn-danger" type="submit">Deletar</button>
                                 </form>
