@@ -7,6 +7,25 @@ body {
     font-weight: 700;
 }
 
+.forms-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.form-panel {
+    background: #ffffff;
+    border: 1px solid #d8dee8;
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.form-panel h2,
+.section-title h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
 .table-responsive {
     border-radius: 8px;
 }

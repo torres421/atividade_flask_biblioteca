@@ -1,8 +1,9 @@
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, flash, jsonify, redirect, render_template, request, url_for
 import json
 import os
 
 app = Flask(__name__)
+app.secret_key = "biblioteca-flask"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PASTA_ARQUIVOS = os.path.join(BASE_DIR, "arquivos")
@@ -32,10 +33,118 @@ def salvar_livros(livros):
         json.dump(livros, arquivo, ensure_ascii=False, indent=4)
 
 
+def montar_livro(dados):
+    return {
+        "isbn": dados.get("isbn"),
+        "titulo": dados.get("titulo"),
+        "autor": dados.get("autor"),
+        "editora": dados.get("editora"),
+        "genero": dados.get("genero"),
+        "ano_publicacao": dados.get("ano_publicacao"),
+        "paginas": dados.get("paginas"),
+        "status": dados.get("status", "disponivel"),
+        "localizacao": dados.get("localizacao")
+    }
+
+
+def campos_obrigatorios_preenchidos(dados):
+    campos_obrigatorios = [
+        "isbn",
+        "titulo",
+        "autor",
+        "editora",
+        "genero",
+        "ano_publicacao",
+        "paginas",
+        "localizacao"
+    ]
+
+    for campo in campos_obrigatorios:
+        if not dados.get(campo):
+            return False, campo
+
+    return True, None
+
+
+def dados_do_formulario():
+    return {
+        "isbn": request.form.get("isbn", "").strip(),
+        "titulo": request.form.get("titulo", "").strip(),
+        "autor": request.form.get("autor", "").strip(),
+        "editora": request.form.get("editora", "").strip(),
+        "genero": request.form.get("genero", "").strip(),
+        "ano_publicacao": request.form.get("ano_publicacao", "").strip(),
+        "paginas": request.form.get("paginas", "").strip(),
+        "status": request.form.get("status", "disponivel").strip(),
+        "localizacao": request.form.get("localizacao", "").strip()
+    }
+
+
 @app.route("/")
 def home():
     livros = carregar_livros()
     return render_template("index.html", livros=livros)
+
+
+@app.route("/cadastrar", methods=["POST"])
+def cadastrar_livro_formulario():
+    dados = dados_do_formulario()
+    valido, campo = campos_obrigatorios_preenchidos(dados)
+
+    if not valido:
+        flash(f"O campo '{campo}' é obrigatório.", "danger")
+        return redirect(url_for("home"))
+
+    livros = carregar_livros()
+
+    for livro in livros:
+        if livro.get("isbn") == dados.get("isbn"):
+            flash("Já existe um livro com esse ISBN.", "danger")
+            return redirect(url_for("home"))
+
+    livros.append(montar_livro(dados))
+    salvar_livros(livros)
+    flash("Livro cadastrado com sucesso.", "success")
+    return redirect(url_for("home"))
+
+
+@app.route("/atualizar", methods=["POST"])
+def atualizar_livro_formulario():
+    dados = dados_do_formulario()
+
+    if not dados.get("isbn"):
+        flash("Informe o ISBN do livro que deseja atualizar.", "danger")
+        return redirect(url_for("home"))
+
+    livros = carregar_livros()
+
+    for livro in livros:
+        if livro.get("isbn") == dados.get("isbn"):
+            for campo, valor in dados.items():
+                if campo != "isbn" and valor:
+                    livro[campo] = valor
+
+            salvar_livros(livros)
+            flash("Livro atualizado com sucesso.", "success")
+            return redirect(url_for("home"))
+
+    flash("Livro não encontrado para atualização.", "danger")
+    return redirect(url_for("home"))
+
+
+@app.route("/deletar/<isbn>", methods=["POST"])
+def deletar_livro_formulario(isbn):
+    livros = carregar_livros()
+
+    for livro in livros:
+        if livro.get("isbn") == isbn:
+            livros.remove(livro)
+            salvar_livros(livros)
+            flash("Livro removido com sucesso.", "success")
+            return redirect(url_for("home"))
+
+    flash("Livro não encontrado para exclusão.", "danger")
+    return redirect(url_for("home"))
 
 
 @app.route("/api")
@@ -76,20 +185,10 @@ def cadastrar_livro():
     if not dados:
         return jsonify({"erro": "Envie os dados em JSON"}), 400
 
-    campos_obrigatorios = [
-        "isbn",
-        "titulo",
-        "autor",
-        "editora",
-        "genero",
-        "ano_publicacao",
-        "paginas",
-        "localizacao"
-    ]
+    valido, campo = campos_obrigatorios_preenchidos(dados)
 
-    for campo in campos_obrigatorios:
-        if not dados.get(campo):
-            return jsonify({"erro": f"O campo '{campo}' é obrigatório"}), 400
+    if not valido:
+        return jsonify({"erro": f"O campo '{campo}' é obrigatório"}), 400
 
     livros = carregar_livros()
 
@@ -97,18 +196,7 @@ def cadastrar_livro():
         if livro.get("isbn") == dados.get("isbn"):
             return jsonify({"erro": "Já existe um livro com esse ISBN"}), 409
 
-    novo_livro = {
-        "isbn": dados.get("isbn"),
-        "titulo": dados.get("titulo"),
-        "autor": dados.get("autor"),
-        "editora": dados.get("editora"),
-        "genero": dados.get("genero"),
-        "ano_publicacao": dados.get("ano_publicacao"),
-        "paginas": dados.get("paginas"),
-        "status": dados.get("status", "disponivel"),
-        "localizacao": dados.get("localizacao")
-    }
-
+    novo_livro = montar_livro(dados)
     livros.append(novo_livro)
     salvar_livros(livros)
 
@@ -129,17 +217,9 @@ def alterar_livro(isbn):
 
     for livro in livros:
         if livro.get("isbn") == isbn:
-            livro["titulo"] = dados.get("titulo", livro.get("titulo"))
-            livro["autor"] = dados.get("autor", livro.get("autor"))
-            livro["editora"] = dados.get("editora", livro.get("editora"))
-            livro["genero"] = dados.get("genero", livro.get("genero"))
-            livro["ano_publicacao"] = dados.get(
-                "ano_publicacao",
-                livro.get("ano_publicacao")
-            )
-            livro["paginas"] = dados.get("paginas", livro.get("paginas"))
-            livro["status"] = dados.get("status", livro.get("status"))
-            livro["localizacao"] = dados.get("localizacao", livro.get("localizacao"))
+            for campo, valor in dados.items():
+                if campo != "isbn":
+                    livro[campo] = valor
 
             salvar_livros(livros)
 

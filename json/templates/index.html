@@ -5,45 +5,157 @@
 {% block content %}
 <section class="page-header mb-4">
     <h1>Biblioteca</h1>
-    <p class="text-muted mb-0">Lista de livros cadastrados no sistema.</p>
+    <p class="text-muted mb-0">Cadastre, atualize, liste e remova livros do sistema.</p>
 </section>
 
-{% if livros %}
-    <div class="table-responsive shadow-sm">
-        <table class="table table-striped table-hover table-bordered align-middle mb-0">
-            <thead class="table-dark">
-                <tr>
-                    <th>ISBN</th>
-                    <th>Título</th>
-                    <th>Autor</th>
-                    <th>Editora</th>
-                    <th>Gênero</th>
-                    <th>Ano de Publicação</th>
-                    <th>Páginas</th>
-                    <th>Localização</th>
-                    <th>Situação</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for livro in livros %}
+<section class="forms-grid mb-4">
+    <form class="form-panel" action="{{ url_for('cadastrar_livro_formulario') }}" method="post">
+        <h2>Cadastrar livro</h2>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label" for="cadastro-isbn">ISBN</label>
+                <input class="form-control" id="cadastro-isbn" name="isbn" required>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label" for="cadastro-titulo">Título</label>
+                <input class="form-control" id="cadastro-titulo" name="titulo" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="cadastro-autor">Autor</label>
+                <input class="form-control" id="cadastro-autor" name="autor" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="cadastro-editora">Editora</label>
+                <input class="form-control" id="cadastro-editora" name="editora" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="cadastro-genero">Gênero</label>
+                <input class="form-control" id="cadastro-genero" name="genero" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="cadastro-ano">Ano de Publicação</label>
+                <input class="form-control" id="cadastro-ano" name="ano_publicacao" type="number" min="0" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="cadastro-paginas">Páginas</label>
+                <input class="form-control" id="cadastro-paginas" name="paginas" type="number" min="1" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="cadastro-localizacao">Localização</label>
+                <input class="form-control" id="cadastro-localizacao" name="localizacao" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="cadastro-status">Situação</label>
+                <select class="form-select" id="cadastro-status" name="status">
+                    <option value="disponivel">Disponível</option>
+                    <option value="emprestado">Emprestado</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="btn btn-primary mt-3" type="submit">Cadastrar</button>
+    </form>
+
+    <form class="form-panel" action="{{ url_for('atualizar_livro_formulario') }}" method="post">
+        <h2>Atualizar livro</h2>
+        <p class="text-muted">Informe o ISBN e preencha apenas os campos que deseja alterar.</p>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label" for="atualizar-isbn">ISBN</label>
+                <input class="form-control" id="atualizar-isbn" name="isbn" required>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label" for="atualizar-titulo">Título</label>
+                <input class="form-control" id="atualizar-titulo" name="titulo">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="atualizar-autor">Autor</label>
+                <input class="form-control" id="atualizar-autor" name="autor">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="atualizar-editora">Editora</label>
+                <input class="form-control" id="atualizar-editora" name="editora">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="atualizar-genero">Gênero</label>
+                <input class="form-control" id="atualizar-genero" name="genero">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="atualizar-ano">Ano de Publicação</label>
+                <input class="form-control" id="atualizar-ano" name="ano_publicacao" type="number" min="0">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="atualizar-paginas">Páginas</label>
+                <input class="form-control" id="atualizar-paginas" name="paginas" type="number" min="1">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="atualizar-localizacao">Localização</label>
+                <input class="form-control" id="atualizar-localizacao" name="localizacao">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="atualizar-status">Situação</label>
+                <select class="form-select" id="atualizar-status" name="status">
+                    <option value="">Manter situação atual</option>
+                    <option value="disponivel">Disponível</option>
+                    <option value="emprestado">Emprestado</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="btn btn-warning mt-3" type="submit">Atualizar</button>
+    </form>
+</section>
+
+<section>
+    <div class="section-title">
+        <h2>Livros cadastrados</h2>
+    </div>
+
+    {% if livros %}
+        <div class="table-responsive shadow-sm">
+            <table class="table table-striped table-hover table-bordered align-middle mb-0">
+                <thead class="table-dark">
                     <tr>
-                        <td>{{ livro.isbn }}</td>
-                        <td>{{ livro.titulo }}</td>
-                        <td>{{ livro.autor }}</td>
-                        <td>{{ livro.editora }}</td>
-                        <td>{{ livro.genero }}</td>
-                        <td>{{ livro.ano_publicacao }}</td>
-                        <td>{{ livro.paginas }}</td>
-                        <td>{{ livro.localizacao }}</td>
-                        <td>{{ livro.status }}</td>
+                        <th>ISBN</th>
+                        <th>Título</th>
+                        <th>Autor</th>
+                        <th>Editora</th>
+                        <th>Gênero</th>
+                        <th>Ano de Publicação</th>
+                        <th>Páginas</th>
+                        <th>Localização</th>
+                        <th>Situação</th>
+                        <th>Ações</th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-{% else %}
-    <div class="alert alert-warning">
-        Nenhum livro cadastrado até o momento.
-    </div>
-{% endif %}
+                </thead>
+                <tbody>
+                    {% for livro in livros %}
+                        <tr>
+                            <td>{{ livro.isbn }}</td>
+                            <td>{{ livro.titulo }}</td>
+                            <td>{{ livro.autor }}</td>
+                            <td>{{ livro.editora }}</td>
+                            <td>{{ livro.genero }}</td>
+                            <td>{{ livro.ano_publicacao }}</td>
+                            <td>{{ livro.paginas }}</td>
+                            <td>{{ livro.localizacao }}</td>
+                            <td>{{ livro.status }}</td>
+                            <td>
+                                <form action="{{ url_for('deletar_livro_formulario', isbn=livro.isbn) }}" method="post">
+                                    <button class="btn btn-sm btn-danger" type="submit">Deletar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-warning">
+            Nenhum livro cadastrado até o momento.
+        </div>
+    {% endif %}
+</section>
 {% endblock %}
